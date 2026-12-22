@@ -1,0 +1,29 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chamada EIDOLON</title><meta name="theme-color" content="#101013">
+<style>*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#101013;color:#f4f2fa;padding:24px}.card{max-width:460px;width:100%;border:1px solid #2a2a33;background:#15151a;border-radius:16px;padding:28px}h1{margin:0 0 10px;font-size:30px;letter-spacing:-.02em}h1 span{color:#a78bfa}p{color:#a7a3b8;line-height:1.6}a.btn{display:block;text-align:center;background:#7126e0;color:#fff;text-decoration:none;font-weight:750;border-radius:11px;padding:15px;margin-top:18px}small{display:block;color:#7c7c8a;margin-top:14px;line-height:1.5;word-break:break-all}</style></head>
+<body><main class="card"><h1>Chamada <span>EIDOLON</span></h1>
+<p id="msg">Achando o servidor atual e te levando pra Home das salas…</p>
+<a class="btn" id="go" href="#" hidden>Entrar agora</a>
+<small>Este link não muda. O endereço do servidor renova sozinho por trás.</small></main>
+<script>
+const RENDEZVOUS='https://gist.githubusercontent.com/zeodest-pixel/0462122559ea2f14364929a12183a0ad/raw/server.json';
+const ok=s=>/^https:\/\/[a-z0-9-]+\.free\.pinggy\.net$/.test(s||'');
+async function go(tries){
+ try{
+  const r=await fetch(RENDEZVOUS+'?t='+Date.now(),{cache:'no-store'});
+  const d=await r.json();const server=(d.server||'').replace(/\/+$/,'');
+  if(!ok(server))throw new Error('endereço inválido');
+  const q=new URLSearchParams(location.search);const room=q.get('room');
+  const dest=server+'/'+(room?'?room='+encodeURIComponent(room):'')+location.hash;
+  const a=document.getElementById('go');a.href=dest;a.hidden=false;
+  document.getElementById('msg').textContent='Servidor achado. Entrando…';
+  setTimeout(()=>location.replace(dest),350);
+ }catch(e){
+  if(tries<8){document.getElementById('msg').textContent='Servidor renovando… tentando de novo em alguns segundos.';
+   setTimeout(()=>go(tries+1),5000)}
+  else document.getElementById('msg').textContent='Não achei o servidor agora. Recarrega esta página em 1 minuto.';
+ }
+}
+go(0);
+</script></body></html>
